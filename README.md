@@ -11,8 +11,8 @@ robust and measurable when instructions or execution outcomes are imperfect?
 **Scope:** this is a simulation-based deployment prototype. It is not a production
 VLA, a newly trained foundation model, or a physical-robot deployment.
 
-**Status:** environment setup only. The robot controller, task parser, monitoring
-and benchmark are not written yet.
+**Status:** environment setup and notes on the robot interface. The robot controller,
+task parser, monitoring and benchmark are not written yet.
 
 ## Setup (Ubuntu 24.04, 64-bit)
 
@@ -89,6 +89,15 @@ home folder (`~`), not under `/mnt/c`, where file access is slower.
 
 The simulation environment is `FetchPickAndPlace-v4`.
 
+## Robot interface
+
+[docs/environment_notes.md](docs/environment_notes.md) explains what the robot
+observes and which commands it accepts. To print the values behind it:
+
+```bash
+python inspect_environment.py
+```
+
 ## Folders
 
 - `src/`: robot control, task parsing, validation, execution and monitoring
@@ -96,4 +105,4 @@ The simulation environment is `FetchPickAndPlace-v4`.
 - `tests/`: automated tests
 - `docs/`: environment notes and failure analysis
 
-The folders are empty until the code for each step is written.
+`src/`, `experiments/` and `tests/` are empty until the code for each step is written.

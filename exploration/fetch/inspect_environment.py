@@ -1,6 +1,6 @@
 """Print what the robot observes and how it responds to commands (no window).
 
-The findings are explained in docs/environment_notes.md.
+The findings are explained in environment_notes.md.
 """
 
 import gymnasium

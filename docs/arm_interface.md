@@ -1,8 +1,8 @@
 # Arm interface
 
-This is the specification that the arm's supplier would give us. The simulated arm will
-implement it, and the ROS2 driver must follow it. The packets are implemented in
-[`arm_protocol`](../ros2_ws/src/arm_protocol). The simulated arm is not written yet.
+This is the specification that the arm's supplier would give us. The simulated arm,
+[`arm_sim`](../ros2_ws/src/arm_sim), implements it, and the ROS2 driver must follow it. The
+packets are implemented in [`arm_protocol`](../ros2_ws/src/arm_protocol).
 
 ## Connection
 
@@ -62,11 +62,36 @@ increase by one per packet and return to 0 after 4,294,967,295.
 | 20 | 8 | Time on the arm's own clock | µs |
 | 28 | 56 | Position of joints 1 to 7 | rad |
 | 84 | 56 | Velocity of joints 1 to 7 | rad/s |
-| 140 | 56 | Measured torque of joints 1 to 7 | N m |
+| 140 | 56 | Torque of joints 1 to 7, from the motor current | N m |
 | 196 | 8 | Gripper width | m |
 | 204 | 4 | Checksum | |
 
 Packets that contain NaN or infinity are invalid.
+
+## Object positions
+
+A separate system, standing in for a camera, sends the position of every parcel and tray to
+port 5602 of the computer, 20 times a second. Each UDP message is one JSON object:
+
+```json
+{"time_s": 1.2, "objects": {"red parcel": [0.45, -0.1, 0.02, 0.0]}}
+```
+
+The four numbers are x, y and z of the centre in metres, and the rotation about the vertical
+axis in radians. The origin is the middle of the arm's base, x points forwards, y to the left
+and z up.
+
+## Data sheet
+
+[`arm_description`](../ros2_ws/src/arm_description) holds the masses, dimensions and limits
+as a URDF. Two values cannot be fully expressed there:
+
+- Each motor adds 0.1 kg m² of inertia to its joint.
+- Viscous friction is 1 N m s/rad in every joint. The data sheet gives no other friction.
+
+Every arm leaves the factory slightly different, so a real one will not match its data sheet
+exactly. `--serial` selects one of these arms. Without it, the simulated arm matches the data
+sheet.
 
 ## Where the rules come from
 

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_sim</name>
+  <version>0.1.0</version>
+  <description>A simulated seven-joint arm behind the network interface of a real one.</description>
+  <maintainer email="72750038+briggerp@users.noreply.github.com">Philippe Brigger</maintainer>
+  <license>Proprietary</license>
+  <license file="model/LICENSE">Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>arm_protocol</depend>
+  <depend>libglfw3-dev</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>arm_description</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

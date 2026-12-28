@@ -36,6 +36,8 @@ and its reason are recorded at the end of this file.
 | 7 | Diagnose five faults without knowing what was injected | The cause of each is found from the logs and covered by a new test |
 | 8 | Follow the setup guide on a clean Ubuntu 24.04 computer | The acceptance test runs within one hour |
 
+Tests 1 to 5 are checked from logs with `ros2 run arm_acceptance check`.
+
 Test 5 is run twice from the same starting positions: once with a single attempt, and once
 with checks and one retry. Both results are reported, even if the retry does not help.
 

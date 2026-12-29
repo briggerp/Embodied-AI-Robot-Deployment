@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_tasks</name>
+  <version>0.1.0</version>
+  <description>Turns a written instruction into a pick-and-place task, or refuses it.</description>
+  <maintainer email="72750038+briggerp@users.noreply.github.com">Philippe Brigger</maintainer>
+  <license>Proprietary</license>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

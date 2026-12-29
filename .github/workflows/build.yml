@@ -1,0 +1,46 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Follows steps 2 and 3 of docs/setup.md on a fresh Ubuntu 24.04 machine.
+  ros2:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install as in the setup guide
+        run: ./scripts/install_ubuntu.sh
+      - name: Build
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install
+      - name: Test
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --return-code-on-test-failure --event-handlers console_cohesion+
+          colcon test-result --verbose
+      - name: Start the arm in a window
+        working-directory: ros2_ws
+        run: |
+          sudo apt-get install -y xvfb
+          source install/setup.bash
+          xvfb-run -a ros2 run arm_sim arm_sim --view --duration 3
+
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y clang-format-18
+      - name: Check C++ formatting
+        run: git ls-files '*.cpp' '*.hpp' | xargs clang-format-18 --dry-run --Werror

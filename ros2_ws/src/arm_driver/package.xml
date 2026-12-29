@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_driver</name>
+  <version>0.1.0</version>
+  <description>ROS2 driver for the arm.</description>
+  <maintainer email="72750038+briggerp@users.noreply.github.com">Philippe Brigger</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>arm_protocol</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

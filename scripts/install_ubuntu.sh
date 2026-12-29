@@ -12,6 +12,25 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 apt_install() { sudo -E apt-get install -y "$@"; }
 
+# An older ROS2 package source clashes with the current one, and then apt refuses to run.
+# Switch it off, and leave the original beside it with the ending .disabled.
+old_source='^[^#]*packages\.ros\.org/ros2/ubuntu'
+for file in /etc/apt/sources.list /etc/apt/sources.list.d/*; do
+  # The current source is a link that belongs to the package ros2-apt-source.
+  if [[ -f "${file}" && ! -L "${file}" ]] && grep -q "${old_source}" "${file}"; then
+    case "${file}" in
+      *.list)
+        echo "Switching off the old ROS2 package source in ${file}"
+        sudo sed -i.disabled "/${old_source//\//\\/}/s/^/# /" "${file}"
+        ;;
+      *.sources)
+        echo "Switching off the old ROS2 package source ${file}"
+        sudo mv "${file}" "${file}.disabled"
+        ;;
+    esac
+  fi
+done
+
 sudo apt-get update
 apt_install curl git locales software-properties-common
 sudo locale-gen en_US.UTF-8
@@ -29,7 +48,9 @@ if ! dpkg -s ros2-apt-source >/dev/null 2>&1; then
 fi
 
 sudo apt-get update
-sudo -E apt-get upgrade -y
+# ROS2 packages of different ages do not work together reliably, so upgrade the installed
+# ones too, including those that now need additional packages.
+sudo -E apt-get upgrade -y --with-new-pkgs
 apt_install \
   clang-format-18 \
   libgl-dev \

@@ -11,14 +11,35 @@ permissions:
 jobs:
   # Follows steps 2 and 3 of docs/setup.md on a fresh Ubuntu 24.04 machine.
   ros2:
+    strategy:
+      fail-fast: false
+      matrix:
+        computer: [fresh, with old ROS2]
+    name: ros2 (${{ matrix.computer }})
     runs-on: ubuntu-24.04
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+      - name: Install ROS2 from April 2025 and its old package source
+        if: matrix.computer == 'with old ROS2'
+        run: |
+          list=/etc/apt/sources.list.d/ros2.list
+          echo "deb [trusted=yes] http://snapshots.ros.org/jazzy/2025-04-30/ubuntu noble main" |
+            sudo tee "$list"
+          sudo apt-get update
+          sudo apt-get install -y ros-jazzy-ros-base
+          sudo touch /usr/share/keyrings/ros-archive-keyring.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/ros-archive-keyring.gpg]" \
+            "http://packages.ros.org/ros2/ubuntu noble main" | sudo tee "$list"
       - name: Install as in the setup guide
         run: ./scripts/install_ubuntu.sh
+      - name: Check that no ROS2 package stayed behind
+        run: |
+          outdated=$(apt list --upgradable 2>/dev/null | grep '^ros-jazzy-' || true)
+          echo "$outdated"
+          test -z "$outdated"
       - name: Build
         working-directory: ros2_ws
         run: |

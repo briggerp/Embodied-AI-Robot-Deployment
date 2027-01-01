@@ -37,6 +37,9 @@ class LinkMonitor {
   Counts counts_;
   bool has_packet_ = false;
   std::uint32_t last_sequence_ = 0;
+  bool packet_this_cycle_ = false;
+  int missed_cycles_ = 0;
+  bool link_lost_ = false;
 };
 
 }  // namespace arm_driver

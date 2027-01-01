@@ -3,8 +3,8 @@
 These steps go from Windows 10 to a built and tested project. If you already have Ubuntu
 24.04, start at step 2. Allow about 15 GB of disk space.
 
-Steps 2 and 3 run on a fresh Ubuntu 24.04 machine for every pull request. Step 1 and the
-window in step 4 have not been tested on a Windows computer.
+Steps 2 and 3 run for every pull request on a fresh Ubuntu 24.04 machine, and on one with an
+older ROS2. Step 1 and the window in step 4 have not been tested on a Windows computer.
 
 ## 1. Install Ubuntu in Windows
 
@@ -39,7 +39,13 @@ cd embodied-ai-robot-deployment
 ./scripts/install_ubuntu.sh
 ```
 
-This downloads a few gigabytes. Afterwards, close the window and open a new one.
+This downloads a few gigabytes. It also upgrades every package that is already installed, as
+the ROS2 instructions recommend, because old and new ROS2 packages do not mix well.
+Afterwards, close the window and open a new one.
+
+If ROS2 was installed before, the script switches off its old package source and keeps a
+copy that ends in `.disabled`. Warnings about other sources, such as an expired key, do not
+stop it.
 
 Keep the project in your Linux home folder, as above. Under `/mnt/c`, building is much
 slower.

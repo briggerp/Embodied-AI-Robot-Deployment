@@ -10,7 +10,7 @@ bool LinkMonitor::on_packet(std::uint32_t sequence) {
   constexpr std::uint32_t kHalfRange = 0x80000000U;
   if (has_packet_ && (distance == 0 || distance >= kHalfRange)) {
     ++counts_.discarded;
-    return link_lost();
+    return false;
   }
   if (has_packet_) {
     counts_.skipped += distance - 1;

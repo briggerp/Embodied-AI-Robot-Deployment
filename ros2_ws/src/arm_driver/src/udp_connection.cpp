@@ -78,7 +78,16 @@ std::optional<arm_protocol::State> UdpConnection::receive() {  // Step 2
   }
 }
 
-bool UdpConnection::send(const arm_protocol::Command& /*command*/) { return false; }  // Step 3
+bool UdpConnection::send(const arm_protocol::Command& command) {  // Step 3
+  // Turn the command into bytes.
+  const auto bytes = arm_protocol::encode(command);
+
+  // Hand the bytes to Linux. It returns how many bytes it accepted, or -1.
+  const ssize_t sent = ::send(socket_, bytes.data(), bytes.size(), 0);
+
+  // True if Linux accepted all the bytes.
+  return sent == static_cast<ssize_t>(bytes.size());
+}
 
 std::uint64_t UdpConnection::invalid_packets() const { return invalid_packets_; }
 

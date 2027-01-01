@@ -41,6 +41,10 @@ class UdpConnection {
 
   // Packets from the arm that could not be decoded.
   std::uint64_t invalid_packets() const;
+  
+ private:
+  int socket_ = -1;
+  std::uint64_t invalid_packets_ = 0;
 };
 
 }  // namespace arm_driver

@@ -22,6 +22,11 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+      # A new Ubuntu computer does not have this source. Its packages are not needed here, and
+      # upgrading them fails when the server refuses the download.
+      - name: Remove the Microsoft package source that GitHub adds
+        run: |
+          grep -rlZ packages.microsoft.com /etc/apt/sources.list.d | xargs -0 -r sudo rm -v
       - name: Install ROS2 from April 2025 and its old package source
         if: matrix.computer == 'with old ROS2'
         run: |

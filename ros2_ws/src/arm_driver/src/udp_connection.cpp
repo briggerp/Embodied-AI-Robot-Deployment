@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <array>
 #include <stdexcept>
 
 namespace arm_driver {
@@ -55,7 +56,27 @@ std::uint16_t UdpConnection::local_port() const {
   return ntohs(own.sin_port);
 }
 
-std::optional<arm_protocol::State> UdpConnection::receive() { return std::nullopt; }  // Step 2
+std::optional<arm_protocol::State> UdpConnection::receive() {  // Step 2
+  std::array<std::uint8_t, 2048> buffer{};
+  while (true) {
+    const ssize_t size = recv(socket_, buffer.data(), buffer.size(), 0);
+    if (size < 0) {
+      return std::nullopt;
+    }
+
+    arm_protocol::State state;
+    const auto result =
+        arm_protocol::decode(buffer.data(), static_cast<std::size_t>(size), state);
+
+    if (result == arm_protocol::DecodeResult::kOk) { 
+        return state;
+     }
+
+    else {
+        ++invalid_packets_;
+    }
+  }
+}
 
 bool UdpConnection::send(const arm_protocol::Command& /*command*/) { return false; }  // Step 3
 

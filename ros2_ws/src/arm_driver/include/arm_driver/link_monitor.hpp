@@ -31,6 +31,12 @@ class LinkMonitor {
 
   // Back to the state after construction.
   void reset();
+
+ private:
+  int max_missed_cycles_;
+  Counts counts_;
+  bool has_packet_ = false;
+  std::uint32_t last_sequence_ = 0;
 };
 
 }  // namespace arm_driver

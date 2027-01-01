@@ -100,6 +100,16 @@ TEST(LinkMonitor, StaysLostWhenPacketsReturn) {
   EXPECT_TRUE(monitor.link_lost());
 }
 
+TEST(LinkMonitor, RejectsOldPacketsAfterLinkIsLost) {
+  LinkMonitor monitor(3);
+  monitor.on_packet(5);
+  end_cycles(monitor, 4);
+  ASSERT_TRUE(monitor.link_lost());
+  EXPECT_FALSE(monitor.on_packet(5));
+  EXPECT_FALSE(monitor.on_packet(4));
+  EXPECT_EQ(monitor.counts().discarded, 2U);
+}
+
 TEST(LinkMonitor, WaitsForFirstPacket) {
   LinkMonitor monitor(3);
   end_cycles(monitor, 100);

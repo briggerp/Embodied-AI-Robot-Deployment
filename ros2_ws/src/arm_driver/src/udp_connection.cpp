@@ -32,22 +32,19 @@ UdpConnection::UdpConnection(const std::string& robot_address, std::uint16_t rob
 
   // 4. Listen on our own port.
   if (bind(socket_, reinterpret_cast<const sockaddr*>(&own), sizeof(own)) != 0) {
-    // A: clean up before the next line
+    // The destructor does not run if the constructor throws.
     close(socket_);
     throw std::runtime_error("Cannot listen on port " + std::to_string(local_port));
   }
 
-  // B: connect the socket to the robot, in the same way as step 4
+  // 5. Only talk to the robot. Linux drops packets from other senders.
   if (connect(socket_, reinterpret_cast<const sockaddr*>(&robot), sizeof(robot)) != 0) {
     close(socket_);
-    throw std::runtime_error("Cannot connect on port " + std::to_string(local_port));
+    throw std::runtime_error("Cannot connect to the robot at " + robot_address);
   }
 }
 
-UdpConnection::~UdpConnection() {
-  // C: close the socket
-  close(socket_);
-}
+UdpConnection::~UdpConnection() { close(socket_); }
 
 std::uint16_t UdpConnection::local_port() const {
   sockaddr_in own{};
@@ -56,7 +53,7 @@ std::uint16_t UdpConnection::local_port() const {
   return ntohs(own.sin_port);
 }
 
-std::optional<arm_protocol::State> UdpConnection::receive() {  // Step 2
+std::optional<arm_protocol::State> UdpConnection::receive() {
   std::array<std::uint8_t, 2048> buffer{};
   while (true) {
     const ssize_t size = recv(socket_, buffer.data(), buffer.size(), 0);
@@ -70,14 +67,11 @@ std::optional<arm_protocol::State> UdpConnection::receive() {  // Step 2
     if (result == arm_protocol::DecodeResult::kOk) {
       return state;
     }
-
-    else {
-      ++invalid_packets_;
-    }
+    ++invalid_packets_;
   }
 }
 
-bool UdpConnection::send(const arm_protocol::Command& command) {  // Step 3
+bool UdpConnection::send(const arm_protocol::Command& command) {
   // Turn the command into bytes.
   const auto bytes = arm_protocol::encode(command);
 

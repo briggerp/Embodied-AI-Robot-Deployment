@@ -17,19 +17,16 @@ int main() {
     // Read everything that has arrived.
     bool new_state = false;
     while (const auto state = connection.receive()) {
-      // A: give state->sequence to the monitor. If it accepts it, set new_state to true
       if (monitor.on_packet(state->sequence)) {
         new_state = true;
       }
     }
 
     if (new_state) {
-      // B: add one to command.sequence, then send the command
       ++command.sequence;
       connection.send(command);
     }
 
-    // C: tell the monitor that the cycle has ended
     monitor.end_cycle();
 
     // Wait for the next 2 ms cycle.

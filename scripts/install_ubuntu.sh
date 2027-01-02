@@ -59,7 +59,8 @@ apt_install \
   ros-jazzy-desktop \
   ros-jazzy-rmw-cyclonedds-cpp \
   ros-jazzy-ros2-control \
-  ros-jazzy-ros2-controllers
+  ros-jazzy-ros2-controllers \
+  ros-jazzy-xacro
 
 line='source /opt/ros/jazzy/setup.bash'
 grep -qxF "${line}" ~/.bashrc || echo "${line}" >>~/.bashrc

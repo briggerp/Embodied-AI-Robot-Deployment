@@ -84,3 +84,74 @@ ros2 run arm_driver release_brakes
 - What happens to a socket if the constructor throws after opening it?
 - Why is copying a `UdpConnection` forbidden?
 - Why read all the waiting packets in a cycle, and not only one?
+
+## Task 3: `ros2_control` hardware
+
+`ros2_control` separates controllers from hardware. A controller only reads and writes named
+values, such as `joint1/position` and `joint1/effort`. A hardware plugin connects these names
+to a real device. This task writes that plugin, so that any effort controller can use the arm.
+
+The **controller manager** runs the loop now, 500 times a second:
+
+1. `read()` of your plugin takes the newest state from the arm.
+2. The controllers calculate.
+3. `write()` of your plugin sends the torques.
+
+It also decides which state the plugin is in:
+
+| Call | From and to | What your plugin does |
+| --- | --- | --- |
+| `on_init` | Loaded | Reads its settings from the URDF |
+| `on_configure` | Unconfigured to inactive | Opens the connection |
+| `on_activate` | Inactive to active | Forgets old torques |
+| `on_cleanup` | Inactive to unconfigured | Closes the connection |
+
+**Already there:** the class in `include/arm_driver/arm_hardware.hpp`, the description that
+lets ROS2 find the plugin (`arm_hardware.xml`), the URDF with the seven joints
+(`urdf/arm.urdf.xacro`), the controllers (`config/controllers.yaml`) and a launch file.
+
+**Your work:** write `ros2_ws/src/arm_driver/src/arm_hardware.cpp`.
+
+| Step | Functions | Tests |
+| --- | --- | --- |
+| 1. Settings and connection | `on_init`, `on_configure`, `on_cleanup` | `ArmHardwareConnect.*` |
+| 2. From the arm to ROS2 | `read` | `ArmHardwareRead.*` |
+| 3. From ROS2 to the arm | `on_activate`, `write` | `ArmHardwareWrite.*` |
+| 4. The whole chain | None | The arm moves in `/joint_states` |
+
+```bash
+cd ~/embodied-ai-robot-deployment/ros2_ws
+colcon build --symlink-install --packages-up-to arm_driver
+./build/arm_driver/test_arm_hardware --gtest_filter='ArmHardwareConnect.*'
+```
+
+**Step 4** needs three windows, each with `source install/setup.bash`. Start the arm, then
+the driver:
+
+```bash
+ros2 run arm_sim arm_sim --view
+```
+
+```bash
+ros2 launch arm_driver arm.launch.py
+```
+
+In the third window, look at the joints. Then send zero torques, which releases the brakes:
+
+```bash
+ros2 control list_hardware_interfaces
+ros2 topic echo --once /joint_states
+ros2 topic pub --once /torque_controller/commands std_msgs/msg/Float64MultiArray \
+  "{data: [0, 0, 0, 0, 0, 0, 0]}"
+ros2 topic echo --once /joint_states
+```
+
+Repeat it with `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` in every window before the other
+commands, which makes ROS2 use another DDS implementation.
+
+**Think about these before you start:**
+
+- What does a controller gain from not knowing that the arm uses UDP?
+- Why must an exception not leave `on_configure()`?
+- Why does `write()` send nothing while a torque is NaN?
+- What happens to the controllers when `read()` returns an error?

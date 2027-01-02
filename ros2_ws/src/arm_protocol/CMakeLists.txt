@@ -4,6 +4,8 @@ project(arm_protocol LANGUAGES CXX)
 find_package(ament_cmake REQUIRED)
 
 add_library(arm_protocol src/packets.cpp)
+# The driver puts this code into a shared library, so it must work at any address.
+set_target_properties(arm_protocol PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(arm_protocol PUBLIC cxx_std_17)
 target_compile_options(arm_protocol PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Werror)
 target_include_directories(arm_protocol PUBLIC

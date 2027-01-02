@@ -1,0 +1,6 @@
+<library path="arm_hardware">
+  <class name="arm_driver/ArmHardware" type="arm_driver::ArmHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Connects ros2_control to the arm over UDP.</description>
+  </class>
+</library>

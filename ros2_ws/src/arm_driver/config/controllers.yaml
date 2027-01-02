@@ -1,0 +1,15 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500  # Hz, as often as the arm sends its state.
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    torque_controller:
+      type: forward_command_controller/ForwardCommandController
+
+# Passes on torques from a topic without changing them. For tests only.
+torque_controller:
+  ros__parameters:
+    joints: [joint1, joint2, joint3, joint4, joint5, joint6, joint7]
+    interface_name: effort

@@ -65,15 +65,14 @@ std::optional<arm_protocol::State> UdpConnection::receive() {  // Step 2
     }
 
     arm_protocol::State state;
-    const auto result =
-        arm_protocol::decode(buffer.data(), static_cast<std::size_t>(size), state);
+    const auto result = arm_protocol::decode(buffer.data(), static_cast<std::size_t>(size), state);
 
-    if (result == arm_protocol::DecodeResult::kOk) { 
-        return state;
-     }
+    if (result == arm_protocol::DecodeResult::kOk) {
+      return state;
+    }
 
     else {
-        ++invalid_packets_;
+      ++invalid_packets_;
     }
   }
 }
